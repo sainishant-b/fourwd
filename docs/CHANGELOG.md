@@ -4,6 +4,19 @@ Running history of major changes. Newest on top. See `CLAUDE.md` for when to add
 
 ## 2026-12-08
 
+- **The engine changes gear, sits lower and has bass.** *Why:* the user: the engine was "too
+  high pitched and since there is no gear change it is annoying to listen" to; "add artificial
+  gear change according to the speed and also add some bass". It was one long gear (the user's
+  ask of 2026-11-24), holding 7400 rpm at cruising speed and 8900 on a boost. `engine_audio.gd`
+  now runs the rev through a five-speed gearbox (`GEAR_RPM`, up at `UPSHIFT_RPM` 6200, down
+  under `DOWNSHIFT_RPM` 3400): pulling away it shifts at ~1.1, 1.75 and 3 s, cruises in 4th at
+  ~4750 rpm, and a boost takes it into 5th. Each upshift drops the rpm over ~0.1 s and dips the
+  sound 7 dB for a moment, a shift's torque cut. `tools/generate_sfx.py` makes the four loops
+  across the new range (`ENGINE_RPMS` 1200 / 2880 / 4560 / 6240) with a bass layer (the
+  pulses' low end and a sine at the crank's rate, under the saturation so a phone speaker hears
+  their harmonics), a duller top and a quieter whine: 37-52% of each loop's energy is now under
+  150 Hz (1-13% before at the higher rpms). The loops still join seamlessly and keep their
+  lead-in. rules_test and handling_test pass.
 - **No controls legend in a race on a phone-shaped screen.** *Why:* the user: "remove the
   instructions to play on mobile during the game". A phone never had one (its pads are the
   controls), but a keyboard in a portrait window (Reddit's phone frame on a computer) got the

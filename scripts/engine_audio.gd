@@ -7,13 +7,22 @@ extends AudioStreamPlayer
 ## crossfaded at equal power and each pitched to the exact rpm, so no loop is
 ## stretched far from the speed it was made at.
 ##
-## The rev climbs smoothly with the car's speed, like one long gear (the user,
-## 2026-11-24: "one continuous acceleration instead of changing gears"): it
-## follows the speed up quickly and sinks only slowly, so a bend or a light
-## wall touch doesn't dip the note. Full rev is the cruising speed
+## The rev follows the car's speed up quickly and sinks only slowly, so a bend
+## or a light wall touch doesn't dip the note. Rev 1 is the cruising speed
 ## (`car.cruise_speed()`); a boost or a boost pad pushes it past. Gaining
 ## speed (pulling away, a boost) it is louder, under load; losing it (a bend
 ## scrubbing speed) it backs off.
+##
+## The rpm comes from the rev through a five-speed gearbox (2026-12-08, the
+## user: the engine was "too high pitched", and with "no gear change it is
+## annoying to listen" to; until then it was one long gear, the user's ask of
+## 2026-11-24). Each gear's `GEAR_RPM` is its rpm at rev 1; it shifts up at
+## `UPSHIFT_RPM` and down below `DOWNSHIFT_RPM` (the lower gear then sits well
+## under the upshift, so it never hunts between two). Pulling away it runs
+## 1st to 4th, cruising in 4th at ~5000 rpm; a boost takes it into 5th. On a
+## shift the rpm falls to the new gear's over `SHIFT_RATE` and the sound dips
+## `SHIFT_DIP_DB` for a moment, the torque cut of a real shift. It never revs
+## past ~6200 (it held 7400 cruising and 8900 on a boost before).
 ##
 ## It is silent until GO (the user, 2026-12-01: no revving through the
 ## countdown, as it was before 2026-11-30), while the race is paused (`muted`)
@@ -36,11 +45,16 @@ extends AudioStreamPlayer
 ## wrong, and a loop from the very start repeated them every time round, a
 ## click (2026-12-02, the user: still "static clicking" while revving).
 
-const LAYER_RPMS := [1200.0, 3600.0, 6000.0, 8400.0]   # tools/generate_sfx.py ENGINE_RPMS
+const LAYER_RPMS := [1200.0, 2880.0, 4560.0, 6240.0]   # tools/generate_sfx.py ENGINE_RPMS
 const PRE_ROLL := 0.01        # s; tools/generate_sfx.py PRE_ROLL
 const IDLE_RPM := 1200.0
-const CRUISE_RPM := 7400.0    # rev 1: cruising speed
-const BOOST_RPM := 8900.0     # rev 1.5: the top of a boost
+const LAUNCH_RPM := 2400.0    # the least it revs in gear while moving (the clutch slipping)
+const GEAR_RPM: Array[float] = [14800.0, 10000.0, 7300.0, 5000.0, 3950.0]   # each gear's rpm at rev 1
+const UPSHIFT_RPM := 6200.0
+const DOWNSHIFT_RPM := 3400.0
+const SHIFT_RATE := 16.0      # 1/s the rpm moves to the new gear's
+const SHIFT_DIP_DB := 7.0     # the sound's dip as a gear goes in ...
+const SHIFT_DIP_RATE := 9.0   # ... and 1/s it comes back
 const SILENT := 0.0005        # a loop quieter than this (linear) is stopped
 const VOLUME_STEP := 0.1      # dB a loop's volume moves before it is set again
 const PITCH_STEP := 0.002     # ... and its pitch
@@ -56,6 +70,9 @@ var _rev := 0.0       # 0 = idle, 1 = cruising speed, up to 1.5 on a boost
 var _load := 0.0      # -1 easing off .. 1 pulling hard
 var _last_speed := 0.0
 var _amp := 0.0       # overall level, linear (smoothed: no clicks)
+var _gear := 0        # 0 = 1st
+var _rpm := IDLE_RPM  # heard rpm: follows the gear's, eased across a shift
+var _dip := 0.0       # 1 just after an upshift, fading to 0
 
 
 func _ready() -> void:
@@ -76,11 +93,20 @@ func _ready() -> void:
 		_layers.append(p)
 
 
-## The engine's rpm at a rev.
-static func rpm_at(rev: float) -> float:
-	if rev <= 1.0:
-		return lerpf(IDLE_RPM, CRUISE_RPM, maxf(rev, 0.0))
-	return lerpf(CRUISE_RPM, BOOST_RPM, clampf((rev - 1.0) / 0.5, 0.0, 1.0))
+## The engine's rpm at a rev in a gear (0 = 1st).
+static func rpm_at(rev: float, gear: int) -> float:
+	var rpm: float = maxf(rev, 0.0) * GEAR_RPM[gear]
+	# Pulling away the clutch slips: from idle up to the launch rpm.
+	return maxf(rpm, lerpf(IDLE_RPM, LAUNCH_RPM, clampf(rev * 10.0, 0.0, 1.0)))
+
+
+## The gear for a rev, from `gear`: up past UPSHIFT_RPM, down under DOWNSHIFT_RPM.
+static func gear_for(rev: float, gear: int) -> int:
+	while gear < GEAR_RPM.size() - 1 and rev * GEAR_RPM[gear] > UPSHIFT_RPM:
+		gear += 1
+	while gear > 0 and rev * GEAR_RPM[gear] < DOWNSHIFT_RPM:
+		gear -= 1
+	return gear
 
 
 func _process(delta: float) -> void:
@@ -101,13 +127,22 @@ func _process(delta: float) -> void:
 	_rev = lerpf(_rev, target, 1.0 - exp(-(rise_rate if target > _rev else fall_rate) * delta))
 	_load = lerpf(_load, load_target, 1.0 - exp(-6.0 * delta))
 
+	# The gearbox: a shift up dips the sound; the rpm eases to the new gear's.
+	var gear := gear_for(_rev, _gear)
+	if gear > _gear:
+		_dip = 1.0
+	_gear = gear
+	_dip = maxf(_dip - SHIFT_DIP_RATE * delta, 0.0)
+	_rpm = lerpf(_rpm, rpm_at(_rev, _gear), 1.0 - exp(-SHIFT_RATE * delta))
+
 	# Idle quiet, cruising loud; +3 dB pulling, -4 dB easing off.
 	var level := lerpf(-15.0, -5.0, clampf(_rev, 0.0, 1.0)) + 3.0 * maxf(_load, 0.0) - 4.0 * maxf(-_load, 0.0)
+	level -= SHIFT_DIP_DB * _dip
 	var on := racing and not muted
 	_amp = lerpf(_amp, db_to_linear(level) if on else 0.0, 1.0 - exp(-14.0 * delta))
 
 	# The two loops either side of the rpm, crossfaded at equal power.
-	var rpm := rpm_at(_rev)
+	var rpm := _rpm
 	var below := 0
 	while below < LAYER_RPMS.size() - 2 and rpm > LAYER_RPMS[below + 1]:
 		below += 1

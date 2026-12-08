@@ -74,9 +74,18 @@ def sawtooth(t, f):
 # makes the browser honour it): the bad samples fall in the lead-in, played
 # once at the start, from silence. 10 ms is a whole number of samples at 44.1
 # and 48 kHz too.
+#
+# 2026-12-08, the user: "too high pitched", and with no gear change
+# "annoying to listen" to; "add some bass". The game now changes gear
+# (engine_audio.gd), so the engine never revs past ~6200 rpm (it held 7400 at
+# cruising speed and 8900 on a boost) and the loops are made across that
+# range. Each loop carries a bass layer: the pulses' own low end (the
+# crankshaft-order rumble the cylinders' uneven spread makes, the V8 burble)
+# and a sine at the crank's rate, both under the saturation so a phone's small
+# speaker hears their harmonics. The top is duller and the whine quieter.
 LOOP_SECONDS = 0.5
 PRE_ROLL = 0.01   # keep in step with engine_audio.gd and car_fx.gd PRE_ROLL
-ENGINE_RPMS = [1200, 3600, 6000, 8400]   # keep in step with engine_audio.gd LAYER_RPMS
+ENGINE_RPMS = [1200, 2880, 4560, 6240]   # keep in step with engine_audio.gd LAYER_RPMS
 ENGINE_CYLINDERS = 8
 # Per cylinder: timing offset (degrees of crank) and strength.
 ENGINE_SPREAD = [(0, 1.0), (7, 0.86), (-5, 1.08), (3, 0.92), (-6, 1.04), (4, 0.9), (-3, 1.1), (5, 0.95)]
@@ -146,7 +155,8 @@ def engine_layer(rpm):
     res3 = Biquad("bandpass", 1150.0 + 500.0 * k, 3.5)
     looped = pulses * 3
     mix = [0.0] * (3 * n)
-    for f, g in ((body, 1.0), (res1, 1.6), (res2, 0.9), (res3, 0.35 + 0.3 * k)):
+    sub = Biquad("lowpass", 140.0, 0.9)        # the bass: the pulses' low end
+    for f, g in ((body, 1.0), (res1, 1.6), (res2, 0.75), (res3, 0.2 + 0.2 * k), (sub, 1.5)):
         for i, y in enumerate(f.run(looped)):
             mix[i] += g * y
     delay = int(0.0023 * RATE)
@@ -154,18 +164,22 @@ def engine_layer(rpm):
         mix[i] += 0.38 * mix[i - delay]
     mix = mix[n:2 * n]
 
-    # Gear whine (rises with rpm) and soft saturation for the growl.
+    # Gear whine (rises with rpm), a sine at the crank's rate for the bass
+    # (rpm / 60 Hz: whole cycles in the loop, as the rpm fills it with whole
+    # engine cycles), and soft saturation for the growl.
     whine_f = rpm / 60.0 * 6.0
     whine_cycles = max(1, round(whine_f * n / RATE))   # whole cycles per loop
+    crank_cycles = round(rpm / 60.0 * n / RATE)
     out = []
     peak = max(abs(x) for x in mix) or 1.0
     for i in range(n):
         v = mix[i] / peak
-        v += (0.015 + 0.03 * k) * math.sin(2 * math.pi * whine_cycles * i / n)
+        v += (0.008 + 0.015 * k) * math.sin(2 * math.pi * whine_cycles * i / n)
+        v += 0.16 * math.sin(2 * math.pi * crank_cycles * i / n)
         out.append(math.tanh(1.8 * v))
-    # Off the top (an exhaust is dull next to a synth) and below 35 Hz, then
+    # Off the top (an exhaust is dull next to a synth) and below 30 Hz, then
     # all four to the same loudness, kept under clipping.
-    for f in (Biquad("lowpass", 2200.0 + 2800.0 * k, 0.7), Biquad("highpass", 35.0, 0.7)):
+    for f in (Biquad("lowpass", 1600.0 + 2000.0 * k, 0.7), Biquad("highpass", 30.0, 0.7)):
         out = f.run(out * 3)[n:2 * n]
     rms = math.sqrt(sum(x * x for x in out) / n) or 1.0
     peak = max(abs(x) for x in out) or 1.0
