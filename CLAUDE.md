@@ -456,7 +456,7 @@ they overlapped it).
 - **The race is a night circuit** (2026-11-22; the user asked for an art style, "minimalist or very
   stylish", and left the pick to Claude): slate asphalt (`Palette.ROAD*`, lightened 2026-12-02), glowing limit lines,
   lamps with warm light pools (`Palette.LAMP`), tyre stacks, a grandstand and gantry at the start,
-  an open-wheel racer with headlights and underglow. Glows are additive sprites/lines
+  an open-wheel racer with underglow (its headlights removed 2026-12-08, the user asked). Glows are additive sprites/lines
   (`CanvasItemMaterial.BLEND_MODE_ADD`), never a WorldEnvironment (the Compatibility renderer has
   no 2D glow). The menus' maps keep `Palette.TRACK` green.
 - **Styling = design system, theme "Cobalt & Sun"** (the user's pick, 2026-11-20): striped cobalt

@@ -4,6 +4,11 @@ Running history of major changes. Newest on top. See `CLAUDE.md` for when to add
 
 ## 2026-12-08
 
+- **The car has no headlights.** *Why:* the user asked ("remove the headlights of the car").
+  `car_look.gd` loses the two additive light cones ahead of the nose and the small white lamp
+  lenses on the front wing; the Reddit splash's lapping car loses its beam too (`splash.ts`), so
+  the two still match. The underglow, tail lights and boost flame stay. Two fewer polygons in
+  the race. The race screenshots are regenerated.
 - **The engine changes gear, sits lower and has bass.** *Why:* the user: the engine was "too
   high pitched and since there is no gear change it is annoying to listen" to; "add artificial
   gear change according to the speed and also add some bass". It was one long gear (the user's

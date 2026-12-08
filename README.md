@@ -29,7 +29,7 @@ thing. Gold primary buttons, red-orange secondary, cream ghost buttons, red for 
 itself is a **night circuit**: dark asphalt with glowing white limit lines and red-and-white
 kerbs on the deep-cobalt field, street lamps throwing warm pools of light, tyre stacks on the
 tight bends, a grandstand and a lit gantry at the start; the car is a red-orange open-wheel
-racer (`scripts/car_look.gd`) with headlights and a red underglow. The menus' track maps stay
+racer (`scripts/car_look.gd`) with a red underglow. The menus' track maps stay
 green. The display/UI/HUD face is **Chakra Petch** (Bold) and body copy is **Barlow**
 (Regular) — both are bundled in `ui/fonts/` (Open Font License) and wired into the theme (Barlow
 applies via the `LabelBody` type variation). The source design system lives in

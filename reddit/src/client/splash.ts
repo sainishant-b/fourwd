@@ -73,7 +73,6 @@ function drawTrack(svg: Element, track: TrackShape): void {
 /** The racer, nose along +x, 60 units long: wings, tyres, body, stripe, helmet. */
 function racer(parent: Element): SVGElement {
   const car = shape(parent, 'g', { class: 'racer' });
-  shape(car, 'ellipse', { class: 'beam', cx: 46, cy: 0, rx: 30, ry: 17, fill: 'url(#beam)' });
   const tyres: [number, number, number, number][] = [[-25, -19, 12, 7], [-25, 12, 12, 7], [12, -18, 11, 6], [12, 12, 11, 6]];
   for (const [x, y, width, height] of tyres) shape(car, 'rect', { class: 'tyre', x, y, width, height, rx: 2 });
   shape(car, 'rect', { class: 'wing', x: -30, y: -14, width: 7, height: 28, rx: 2 });
@@ -87,7 +86,7 @@ function racer(parent: Element): SVGElement {
 /**
  * The racer laps the circuit from the start line, the way the race goes (the
  * points run in driving order): quicker on the straights, easing off for the
- * bends, a red tail-light streak behind it and its headlights ahead. Parked on
+ * bends, a red tail-light streak behind it (no headlights since 2026-12-08). Parked on
  * the start line when the viewer asks for less motion.
  */
 function lapCar(svg: Element, xs: number[], ys: number[], road: number): void {
@@ -134,10 +133,6 @@ function lapCar(svg: Element, xs: number[], ys: number[], road: number): void {
   for (let i = 0; i < n; i++) clock.push((clock[i] as number) + 1 / (speed[i] as number));
   const lap = clock[n] as number;
 
-  const defs = shape(svg, 'defs', {});
-  const beam = shape(defs, 'radialGradient', { id: 'beam' });
-  shape(beam, 'stop', { offset: '0%', 'stop-color': '#ffe9a8', 'stop-opacity': 0.6 });
-  shape(beam, 'stop', { offset: '100%', 'stop-color': '#ffe9a8', 'stop-opacity': 0 });
   const TRAIL_PARTS = 6;
   const PART_STEPS = 5;
   const trail: SVGElement[] = [];

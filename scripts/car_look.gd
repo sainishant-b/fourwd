@@ -9,10 +9,10 @@ extends Node2D
 ## distance driven, set by car.gd), slower than true speed so they read as
 ## spinning instead of flickering.
 ##
-## Its lights suit the night circuit: headlight beams and a red underglow
-## (additive), tail lights (they flare when `braking`, which nothing sets since
-## the car lost its brakes on 2026-11-25), and an exhaust flame while
-## boosting. In the air (`set_air`, the dormant obstacle ramps' hop) it grows
+## Its lights suit the night circuit: a red underglow (additive; no
+## headlights since 2026-12-08, the user asked), tail lights (they flare when
+## `braking`, which nothing sets since the car lost its brakes on 2026-11-25),
+## and an exhaust flame while boosting. In the air (`set_air`, the dormant obstacle ramps' hop) it grows
 ## toward the camera.
 ##
 ## Drawn once, moved every frame (2026-11-26, the user: a low frame rate on
@@ -61,7 +61,6 @@ var roll := 0.0            # px driven forward (car.gd adds to it; backwards tak
 var _t := 0.0
 var _airborne := false
 var _glow: Sprite2D        # red underglow
-var _beams: Node2D         # headlight cones
 var _tail_glow: Sprite2D
 var _flame_glow: Sprite2D
 var _flame: Node2D         # the exhaust flame, drawn at FLAME_REACH
@@ -77,21 +76,6 @@ func _ready() -> void:
 
 	_glow = _glow_sprite(add, Vector2(0, -2), Vector2(84, 104), Color(Palette.POP_BRIGHT, 0.5))
 	_glow.show_behind_parent = true
-
-	_beams = Node2D.new()
-	_beams.material = add
-	_beams.show_behind_parent = true
-	add_child(_beams)
-	for x in [-10.0, 10.0]:
-		var beam := Polygon2D.new()
-		beam.polygon = PackedVector2Array([
-			Vector2(x - 2.5, -31), Vector2(x + 2.5, -31), Vector2(x + 26.0, -170), Vector2(x - 26.0, -170),
-		])
-		var near := Color(Palette.LAMP, 0.26)
-		var far := Color(Palette.LAMP, 0.0)
-		beam.vertex_colors = PackedColorArray([near, near, far, far])
-		beam.use_parent_material = true
-		_beams.add_child(beam)
 
 	# Drawn in this order: the arms, the flame, wheels, body, then the tail
 	# and flame glows on top.
@@ -136,7 +120,6 @@ func _glow_sprite(mat: Material, pos: Vector2, size: Vector2, color: Color) -> S
 func _process(delta: float) -> void:
 	_t += delta
 	_glow.modulate.a = 0.0 if _airborne else 0.42 + 0.08 * sin(_t * 5.0)
-	_beams.visible = not _airborne
 	_tail_glow.modulate.a = 0.75 if braking else 0.22
 	_flame_glow.modulate.a = 0.7 * flame
 
@@ -172,7 +155,6 @@ func _body_mesh() -> ArrayMesh:
 	_shape(b, FRONT_WING, Palette.POP_DEEP)
 	for sx in [-1.0, 1.0]:   # gold end plates on the front wing
 		_shape(b, [Vector2(sx * 15.0, -30.5), Vector2(sx * 18.5, -30.5), Vector2(sx * 18.5, -26.5), Vector2(sx * 15.0, -26.5)], Palette.GOLD)
-		b.rect(Rect2(sx * 10.0 - 2.0, -31.2, 4.0, 1.8), Palette.SURFACE)   # headlight
 	_shape(b, NOSE, Palette.POP)
 	_shape(b, POD, Palette.POP_DEEP)
 	_fill(b, DECK, Palette.POP)
