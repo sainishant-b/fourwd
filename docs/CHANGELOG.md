@@ -4,6 +4,15 @@ Running history of major changes. Newest on top. See `CLAUDE.md` for when to add
 
 ## 2026-12-08
 
+- **Art and text for the subreddit's setup.** *Why:* the user asked for everything in Reddit's
+  community "Set up" checklist. `tools/brand_art.gd` (new) renders `docs/brand/icon.png`
+  (500 x 500: the racer pivoting, inside the circle Reddit crops to) and `banner.png`
+  (1920 x 384: a circuit, the FOURWD title, "A NEW CIRCUIT EVERY DAY" and the racer, all in the
+  middle 1300 px that phones keep), and `banner_mobile.png` (1600 x 480, the same pieces
+  laid out for the app's taller header) from the game's own drawing, at 2x and scaled down for
+  smooth edges. `docs/brand/COMMUNITY.md` has the description (377 of 500 characters), the
+  welcome post and how to highlight it. Reddit's own help pages could not be reached from here,
+  so the sizes follow the most common published figures.
 - **The car has no headlights.** *Why:* the user asked ("remove the headlights of the car").
   `car_look.gd` loses the two additive light cones ahead of the nose and the small white lamp
   lenses on the front wing; the Reddit splash's lapping car loses its beam too (`splash.ts`), so

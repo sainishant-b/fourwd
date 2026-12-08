@@ -142,7 +142,11 @@ entry. When in doubt, add one — short is fine.
   (`engine_audio.gd`, `car_fx.gd`): a web build's copy of every sound has its first ~4 samples
   wrong (Godot's resampler starts from silence), and a loop from the start replayed them, a
   click each time round (2026-12-02, the user: "static clicking" still). `tools/preview_track.py` renders the track
-  shape to a PNG (no editor needed). `tools/` is `.gdignore`d.
+  shape to a PNG (no editor needed). `tools/brand_art.gd` renders the subreddit's icon
+  (500 x 500), banner (1920 x 384) and mobile banner (1600 x 480) into `docs/brand/` from the game's own car, backdrop,
+  track picture and title (run it like `capture_screens.gd`, through `run_offscreen.ps1`);
+  `docs/brand/COMMUNITY.md` holds them with the community description and welcome post.
+  `tools/` is `.gdignore`d.
 - **Daily circuits** (2026-11-27, the user: a new track every day, "seven different difficulty
   levels ... in increasing order, no repeats"): `tools/daily_tracks.gd` generates them ahead of
   time into `data/daily_tracks.json` (the game's, exported via the presets' `include_filter`
