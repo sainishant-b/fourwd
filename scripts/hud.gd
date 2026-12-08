@@ -6,9 +6,11 @@ extends CanvasLayer
 ## legend (key caps; H hides it, remembered in the settings), and the Results /
 ## Game Over + Pause overlays, and a RESTART button under the car when it is
 ## stuck (`show_stuck`, from game.gd). On touch it shows a pause button and no
-## legend (the user: it covered the road; How to Play shows the pads). In a wide
-## keyboard window the mini map sits bottom-left and the legend bottom-right,
-## so the top row is only lap and timer.
+## legend (the user: it covered the road; How to Play shows the pads), and a
+## phone-shaped (portrait) window has none either, keyboard or not (2026-12-08,
+## the user: "remove the instructions to play on mobile during the game"). In a
+## wide keyboard window the mini map sits bottom-left and the legend
+## bottom-right, so the top row is only lap and timer.
 ##
 ## The start is kept bare (the user, 2026-11-29: "very crowded"): through the
 ## countdown only the timer bar, the mini map and the start lights show; the
@@ -88,6 +90,12 @@ const Speedometer := preload("res://scripts/speedometer.gd")
 const Minimap := preload("res://scripts/minimap.gd")
 
 const LIGHTS_SIZE := Vector2(184, 62)   # the start lights' bar
+# The car sits at the screen's centre, its nose ~48 px above it. The start
+# lights stand above this line and GO! hangs under it, its letters ending ~18 px
+# short of the nose; the wall-hit banner's last line ends there too. Measured
+# from the centre, not a share of the height, so the gap is the same on every
+# screen (2026-12-08, the user: they were "overlapping the car").
+const ABOVE_CAR := -140.0
 const LAMP_R := 17.0
 const LAMP_GAP := 52.0
 
@@ -253,13 +261,18 @@ func _ready() -> void:
 	root.add_child(_hit_flash)
 	_warn_label = _make_label(root, "", Palette.DANGER, true)
 	_warn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Its last line just above the car at any font size, and its two all-caps
+	# lines set close, so it fits between the car and the next-gate arrow's
+	# ring (`set_arrow`: 150 px round the car) and the arrow never lands on it.
+	_warn_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_warn_label.add_theme_constant_override("line_spacing", -8)
 	_warn_label.visible = false
-	_box(_warn_label, 0.5, 0.39, -200, -44, 400, 88)
+	_box(_warn_label, 0.5, 0.5, -200, ABOVE_CAR - 8, 400, 88)
 
 	# The start: three lamps on a dark bar light red with the 3-2-1 beeps and all
 	# turn green on GO, when GO! punches in under them. Over a soft dark blob (a
-	# thick outline goes blocky at this size), in the gap between the hint and
-	# the car rather than on top of either. They fade out together.
+	# thick outline goes blocky at this size), above the car (`ABOVE_CAR`), never
+	# on it. They fade out together.
 	_start_box = Control.new()
 	_start_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_start_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -272,18 +285,18 @@ func _ready() -> void:
 	_countdown_glow.modulate = Color(Palette.BLACK, 0.6)
 	_countdown_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_start_box.add_child(_countdown_glow)
-	_box(_countdown_glow, 0.5, 0.39, -170, -120, 340, 240)
+	_box(_countdown_glow, 0.5, 0.5, -170, ABOVE_CAR - 110, 340, 220)
 	_lights = Control.new()
 	_lights.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_lights.draw.connect(_draw_lights)
 	_start_box.add_child(_lights)
-	_box(_lights, 0.5, 0.39, -LIGHTS_SIZE.x * 0.5, -LIGHTS_SIZE.y - 4, LIGHTS_SIZE.x, LIGHTS_SIZE.y)
+	_box(_lights, 0.5, 0.5, -LIGHTS_SIZE.x * 0.5, ABOVE_CAR - LIGHTS_SIZE.y - 4, LIGHTS_SIZE.x, LIGHTS_SIZE.y)
 	_countdown_label = _make_label(_start_box, "GO!", Palette.GOLD, true)
 	_countdown_label.add_theme_font_size_override("font_size", 64)
 	_countdown_label.add_theme_color_override("font_color", Palette.GOLD)
 	_countdown_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_countdown_label.modulate.a = UNSEEN   # shown on GO
-	_box(_countdown_label, 0.5, 0.39, -160, 8, 320, 84)
+	_box(_countdown_label, 0.5, 0.5, -160, ABOVE_CAR + 8, 320, 84)
 
 	# Next-gate arrow, with a soft dark copy behind so it reads over the road.
 	var arrow_shape := PackedVector2Array([Vector2(0, -18), Vector2(13, 12), Vector2(0, 5), Vector2(-13, 12)])
@@ -529,8 +542,7 @@ func _layout_portrait() -> void:
 	_walls_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box(_walls_cap, 0.0, 0.0, 8, 84, 98, 16)
 	_box(_walls_pips, 0.0, 0.0, 17, 102, 80, 24)
-
-	_place_hint(0.5, 0.0, 0, 184)
+	# No controls legend here (`_rebuild_hint`): the road ahead stays clear.
 
 	_font(_delta_label, 24)
 	if Layout.touch:
@@ -550,32 +562,32 @@ func _layout_portrait() -> void:
 		_box(_delta_label, 0.5, 1.0, -100, -200, 200, 30)
 
 
-## Rebuilds the keyboard controls legend (key caps) for the current layout: a
-## narrow window gets shorter rows; a wide one stacks it in the bottom-right
-## corner. It ends in "H HIDE", and once hidden (saved with the settings) only a
-## small "H CONTROLS" chip is left to bring it back. On touch there is none.
+## Rebuilds the keyboard controls legend (key caps), stacked two pairs a row in
+## the bottom-right corner of a wide window. It ends in "H HIDE", and once
+## hidden (saved with the settings) only a small "H CONTROLS" chip is left to
+## bring it back. On touch, and in a phone-shaped (portrait) window, there is
+## none (2026-12-08, the user: "remove the instructions to play on mobile
+## during the game"; it covered the road ahead there).
 func _rebuild_hint(touch: bool) -> void:
 	for child in _p_hint.get_children():
 		_p_hint.remove_child(child)
 		child.queue_free()
-	_p_hint.visible = not touch
-	if touch:
+	_p_hint.visible = not touch and not Layout.portrait
+	if not _p_hint.visible:
 		return
-	var narrow := Layout.portrait
-	var fs := 13 if narrow else 14
 	if Game.is_controls_hidden():
-		_p_hint.add_child(HudStyle.controls_legend(false, 1, fs, [
+		_p_hint.add_child(HudStyle.controls_legend(false, 1, 14, [
 			"FRONT", "REAR", "BOOST", "PAUSE"
 		], Palette.TEXT, [[["H"], "CONTROLS"]]))
 		return
-	var per_row := 3 if narrow else 2
-	_p_hint.add_child(HudStyle.controls_legend(false, per_row, fs, [], Palette.TEXT, [[["H"], "HIDE"]]))
+	_p_hint.add_child(HudStyle.controls_legend(false, 2, 14, [], Palette.TEXT, [[["H"], "HIDE"]]))
 
 
-## H (keyboard only) hides or shows the controls legend, and remembers it.
+## H (keyboard, wide window only: the legend's own key) hides or shows the
+## controls legend, and remembers it.
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo or key.physical_keycode != KEY_H or Layout.touch:
+	if key == null or not key.pressed or key.echo or key.physical_keycode != KEY_H or not _p_hint.visible:
 		return
 	if not InputState.is_real_key(key):
 		return

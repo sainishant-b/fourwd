@@ -117,6 +117,8 @@ func _run() -> void:
 	var bare: bool = hud._readouts.all(func(n: CanvasItem) -> bool: return n.modulate.a < 0.05)
 	_check("the countdown shows only the timer, the mini map and the lights",
 		bare and hud._minimap.visible and hud._p_time.visible and hud._start_box.visible)
+	_check("a wide keyboard window's legend (bottom-right) shows through the start",
+		hud._p_hint.visible and hud._p_hint.modulate.a > 0.99, "alpha=%.2f" % hud._p_hint.modulate.a)
 
 	print("device switching")
 	_check("starts in keyboard mode on desktop", not _layout.touch and not touch_layer.visible)
@@ -419,6 +421,25 @@ func _run() -> void:
 	_check("unswapped: D steers the front wheels again", _near(_input_state.front_steer_input, 1.0))
 	held.call(KEY_D, false)
 	await process_frame
+
+	print("a race in a phone-shaped window on a computer")
+	root.size = Vector2i(390, 760)
+	change_scene_to_file("res://scenes/Main.tscn")
+	await _frames(20)
+	race = current_scene
+	hud = race.get_node("HUD")
+	_check("keyboard, portrait: no controls legend through the start",
+		not _layout.touch and _layout.portrait and race._state == race.State.COUNTDOWN
+		and not hud._p_hint.visible)
+	for i in 400:
+		if race._state != race.State.COUNTDOWN:
+			break
+		await _frames(1)
+	await _frames(72)
+	_check("... nor in the race", race._state == race.State.RACING and not hud._p_hint.visible)
+	root.size = Vector2i(1280, 720)
+	await _frames(3)
+	_check("a wide keyboard window brings it back", not _layout.portrait and hud._p_hint.visible)
 
 	print("menus rebuild in both layouts")
 	for scene in ["MainMenu", "Instructions", "LevelSelect", "Leaderboard"]:

@@ -93,7 +93,8 @@ volume buttons once steered the car on the web). Reddit's SHARE / COMMENT / JOIN
 Reddit, so they only take a click.
 
 Restart and "next level" are on the pause and results screens. During a keyboard race the same
-list sits on the screen as a strip of **key caps** (none on touch, where it would cover the road).
+list sits on the screen as a strip of **key caps** (none on touch or in a phone-shaped window,
+where it would cover the road).
 It is built by `HudStyle.controls_legend()` in `ui/hud_style.gd`. **How to Play** is pictures, not
 sentences: seven cards stepped through with NEXT (or a tap on the card): FRONT, REAR, SPIN TURN,
 SIDEWAYS and BOOST, each a little car doing the move on a night road with the keys or pads that

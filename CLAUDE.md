@@ -355,7 +355,9 @@ buttons (SHARE, COMMENT, JOIN, LOG IN, flair) take no key, only a click. Give an
 key, and run `tests/keys_test.gd` after touching one.
 Wide keyboard HUD: mini map bottom-left, legend bottom-right; touch layouts keep the mini map
 up top (the bottom corners are the pads') and show **no legend in a race** (the user: it
-covered the road). The Reddit loading screen draws the same legend in HTML
+covered the road), and neither does any portrait (phone-shaped) window, keyboard or not
+(2026-12-08, the user: "remove the instructions to play on mobile during the game"); H acts
+only where the legend shows. The Reddit loading screen draws the same legend in HTML
 (`reddit/src/client/game.ts`, pads as SVG in `padIcon`); keep it in step with
 `KEYBOARD_LEGEND` / `TOUCH_LEGEND`. The in-race keyboard strip and the How to Play legend both
 come from `HudStyle.controls_legend()`; change the controls there too. On touch, every pad icon
@@ -396,7 +398,9 @@ pauses at once. **The start is bare** (2026-11-29,
 the user: "very crowded during the start, only keep the map timer and start signal"): through
 the countdown only the timer bar, mini map and start lights show; `hud.gd` `_readouts` (wall
 hits, speedometer, boost meter) fade in on GO. No best-time panel in a race and no moves hint
-under the car (both removed that day); don't add readouts to the start.
+under the car (both removed that day); don't add readouts to the start. The lights, GO! and the
+wall-hit banner sit a fixed distance above the car (`hud.gd` `ABOVE_CAR`; 2026-12-08, the user:
+they overlapped it).
 
 ## Conventions
 

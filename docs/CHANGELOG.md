@@ -2,6 +2,28 @@
 
 Running history of major changes. Newest on top. See `CLAUDE.md` for when to add an entry.
 
+## 2026-12-08
+
+- **No controls legend in a race on a phone-shaped screen.** *Why:* the user: "remove the
+  instructions to play on mobile during the game". A phone never had one (its pads are the
+  controls), but a keyboard in a portrait window (Reddit's phone frame on a computer) got the
+  key-cap strip across the road ahead, under the timer bar. `hud.gd` `_rebuild_hint` now shows it
+  only in a wide keyboard window (bottom-right, as before), and H does nothing where it is not
+  shown, so the saved hide/show choice is not flipped unseen. How to Play and the Reddit
+  loading screen still show the keys. touch_test checks a portrait keyboard race has none and a
+  wide window gets it back.
+- **The start lights, GO! and the wall-hit banner sit above the car, not on it.** *Why:* the
+  user: "the start signals and hit warnings are overlapping the car, put it higher up". All
+  three were pinned at 39% of the screen's height while the car sits at its centre, so GO! landed
+  on the car's nose (phone and desktop) and the banner's last line touched it. They are now
+  measured from the centre (`hud.gd` `ABOVE_CAR`, -140 px): the lights ~56 px higher on a
+  phone and ~61 px on a desktop, GO!'s letters ending ~18 px short of the nose, the same gap on every screen height.
+  The banner's last line ends there too (bottom-aligned, so its touch-size font changes
+  nothing), its two all-caps lines set 8 px closer so it stays under the next-gate arrow's
+  150 px ring when the arrow points straight ahead. In a computer's phone-shaped frame the
+  higher lights landed on the controls legend (the user: don't let that happen); that legend
+  is gone from portrait races (entry above).
+
 ## 2026-12-03
 
 - **Earlier daily circuits can be raced from the card inside the game.** *Why:* the user: "i
