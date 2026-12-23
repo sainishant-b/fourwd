@@ -67,7 +67,7 @@ multiplayer).
 
 - App: https://developers.reddit.com/apps/fourwd
 - Demo post: *[link to the post in your public test subreddit]*
-- Code: https://github.com/sainishant-b/4WD
+- Code: https://github.com/sainishant-b/fourwd
 - Video: *[YouTube link, under 1 minute]*
 
 ## Before submitting, check

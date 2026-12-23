@@ -1,7 +1,7 @@
 # fourwd — project guide for Claude
 
-**fourwd** (named Four Wheel Steer until 2026-11-21; this folder and the `4WD` repo keep their
-names) is a Godot 4 (2D, top-down) car game where the player steers the **front and rear wheels
+**fourwd** (named Four Wheel Steer until 2026-11-21; this folder keeps its old
+name; the repo used to be `4WD`) is a Godot 4 (2D, top-down) car game where the player steers the **front and rear wheels
 independently** (crab-walk when axles are aligned, tight pivot when opposed). Checkpoint
 **time trial** with a five-wall-hits fail state, and it must run on **desktop and Android**.
 
@@ -215,7 +215,7 @@ entry. When in doubt, add one — short is fine.
 - `docs/CHANGELOG.md` — running history of changes. `docs/TODO.md` — the hackathon to-do list
   (tick items off as they land; the user's own direction for the daily maps is still to come).
   `docs/DEVPOST.md` — the draft submission text. `reddit/README.md` — player-facing first.
-- **Git**: tracked at https://github.com/sainishant-b/4WD (public, branch `main`). Old exported
+- **Git**: tracked at https://github.com/sainishant-b/fourwd (public, branch `main`). Old exported
   builds in the root (`Four Wheel Steer.*`, `fourwd.*`), `.godot/`, `.claude/`, `node_modules` and the
   generated web build in `reddit/public` are git-ignored; commit source, docs and tests only.
 - Flow: `MainMenu → LevelSelect → Main (race) → Results`. Each race is a circuit built from the

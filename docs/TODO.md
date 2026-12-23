@@ -99,7 +99,7 @@ Tick items off here as they land; the CHANGELOG has the details.
       built, what changed since 11 Nov, port note). Fill in the links, "What I learned", and the
       checks at the bottom, then paste it into Devpost.
 - [ ] Demo video under 1 minute (optional but recommended), uploaded publicly to YouTube.
-- [ ] Repo link: https://github.com/sainishant-b/4WD (optional field).
+- [ ] Repo link: https://github.com/sainishant-b/fourwd (optional field).
 - [ ] Developer feedback survey (optional, separate $200 prize).
 - [ ] Do **not** `devvit publish` before the hackathon ends; Reddit asked for private uploads.
 
