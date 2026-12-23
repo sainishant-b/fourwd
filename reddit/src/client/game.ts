@@ -13,7 +13,8 @@
 // background-audio.ts silences the game while the page is hidden (the phone's
 // home button), which the engine alone does not; frame-cap.ts keeps a phone's
 // 120 Hz screen from asking the engine for 120 frames a second; key-filter.ts
-// keeps a tablet's volume buttons (and other media keys) from steering the car.
+// keeps a tablet's volume buttons (and other media keys) from steering the car;
+// keep-focus.ts gives the game the keyboard when Reddit's page holds it.
 
 import { showLoginPrompt, showShareSheet } from '@devvit/web/client';
 import type { CommentPreview, CommentResponse, InitResponse } from '../shared/api.ts';
@@ -23,6 +24,7 @@ import { serveEngineFiles } from './engine-files.ts';
 import { capFrameRate } from './frame-cap.ts';
 import { watchFrameTip } from './frame-tip.ts';
 import { haptic } from './haptics.ts';
+import { keepGameFocused } from './keep-focus.ts';
 import { filterGameKeys } from './key-filter.ts';
 
 type GodotEngine = {
@@ -105,9 +107,13 @@ function showProgress(fraction: number): void {
   loaderWheel.style.transform = `rotate(${((x / TYRE_RADIUS) * (180 / Math.PI)).toFixed(1)}deg)`;
 }
 
+/** Tells keep-focus.ts the game is up and wants the keyboard. */
+const gameStarted = keepGameFocused(el('canvas'));
+
 /** The engine is running: finish the bar, then fade the loader out over the game. */
 function hideLoader(): void {
   showProgress(1);
+  gameStarted();
   loader.classList.add('leaving');
   setTimeout(() => loader.classList.add('done'), 400);
 }

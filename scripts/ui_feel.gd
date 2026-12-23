@@ -20,7 +20,9 @@ extends Node
 ##     `ANYWHERE_GROUP` (the mute button, which sits above them). Keys are read in
 ##     `_shortcut_input`, before the screens' own `_unhandled_input` (Esc / P
 ##     pausing a race), and never while the curtain is moving or with Ctrl /
-##     Alt / Cmd held (browser shortcuts).
+##     Alt / Cmd held (browser shortcuts). A key pressed while the game's first
+##     screen is still opening is kept and pressed once it is open (2026-12-23,
+##     the user: Enter did nothing as the game loaded).
 ## Kept small and quick on purpose (the user: "minimal in taste and smooth").
 
 const PRESS_SCALE := 0.95
@@ -42,6 +44,7 @@ const SOUNDS := {
 }
 
 var _players: Dictionary = {}
+var _held_key: InputEventKey = null   # pressed while the first screen was opening
 
 
 func _ready() -> void:
@@ -174,15 +177,33 @@ func tap(button: BaseButton) -> void:
 func _shortcut_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or key.ctrl_pressed or key.alt_pressed \
-			or key.meta_pressed or Transition.is_busy():
+			or key.meta_pressed:
 		return
+	if Transition.is_busy():
+		if Transition.is_starting():
+			_held_key = key
+		return
+	if _press_key(key):
+		get_viewport().set_input_as_handled()
+
+
+## The first screen is open (Transition): presses the key that came too early.
+func press_held_key() -> void:
+	var key := _held_key
+	_held_key = null
+	if key != null:
+		_press_key(key)
+
+
+## Taps the button `key` belongs to; false when no button on screen has it.
+func _press_key(key: InputEventKey) -> bool:
 	var live := _live_buttons()
 	for meta: StringName in [&"ui_keys", &"ui_alt_keys"]:
 		for button: BaseButton in live:
 			if _matches(key, button.get_meta(meta, [])):
-				get_viewport().set_input_as_handled()
 				tap(button)
-				return
+				return true
+	return false
 
 
 ## The buttons a key may press now: seen, enabled, and inside the dialog on

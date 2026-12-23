@@ -2,6 +2,20 @@
 
 Running history of major changes. Newest on top. See `CLAUDE.md` for when to add an entry.
 
+## 2026-12-23
+
+- **Enter works as soon as the game has loaded.** *Why:* the user: "the enter button to start
+  the race does not work the first time the game loads". Two causes, both reproduced in Edge.
+  (1) The engine hears keys only while its canvas has the focus, and asked for it once, at boot;
+  when Reddit's page held or took back the focus, every key was lost until a click.
+  `reddit/src/client/keep-focus.ts` (new) asks again as the game appears, 0.3 / 1 / 2.5 s
+  later, when the mouse moves over the game and when its frame gets the focus, never while the
+  COMMENT sheet has it. (2) A key pressed while the first screen's curtain was still opening was
+  dropped; it is now kept and pressed once the screen is open (`Transition.is_starting()`,
+  `UiFeel.press_held_key()`). Between later screens keys are still dropped, so a double press
+  cannot start two changes. A browser that refuses a frame the focus before any click still
+  needs that click. keys_test and `keep-focus.test.ts` cover it.
+
 ## 2026-12-08
 
 - **The app approves its own daily post.** *Why:* the subreddit is public, but each new

@@ -10,13 +10,15 @@ extends CanvasLayer
 ## The game also starts covered and sweeps open once its first screen has
 ## settled, picking up from the Reddit page's loader (the same stripes). While
 ## the curtain moves it swallows taps, so a double tap cannot start two
-## changes. Headless runs (the tests) switch scenes at once, with no curtain.
+## changes; a key pressed during that first opening is kept and acts once the
+## screen is open (`is_starting`, UiFeel). Headless runs (the tests) switch scenes at once, with no curtain.
 
 const COVER_TIME := 0.26
 const REVEAL_TIME := 0.32
 
 var _curtain: Curtain
 var _busy := false
+var _starting := false   # the first opening, as the game loads
 
 
 func _ready() -> void:
@@ -30,6 +32,7 @@ func _ready() -> void:
 	if _instant():
 		return
 	_busy = true
+	_starting = true
 	_curtain.p = 1.0
 	_curtain.visible = true
 	_curtain.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -39,6 +42,11 @@ func _ready() -> void:
 ## True while the curtain is on screen.
 func is_busy() -> bool:
 	return _busy
+
+
+## True while the game's first screen is still opening.
+func is_starting() -> bool:
+	return _starting
 
 
 ## Goes to the scene at `path`, behind the curtain unless `animate` is false.
@@ -78,6 +86,9 @@ func _open_when_settled() -> void:
 	_curtain.visible = false
 	_curtain.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_busy = false
+	if _starting:
+		_starting = false
+		UiFeel.press_held_key()
 
 
 static func _instant() -> bool:

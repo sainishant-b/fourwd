@@ -114,6 +114,27 @@ func _run() -> void:
 	await _key(KEY_R, true)
 	_check("Ctrl + a key presses nothing", _on("MainMenu"), _scene())
 
+	print("A key pressed while the game's first screen is still opening")
+	# (Headless there is no curtain, so its state is set by hand.)
+	var transition = root.get_node("/root/Transition")
+	var feel = root.get_node("/root/UiFeel")
+	transition._busy = true
+	await _key(KEY_S)
+	transition._busy = false
+	feel.press_held_key()
+	_check("between screens a key is still dropped", not settings.visible)
+	transition._busy = true
+	transition._starting = true
+	await _key(KEY_S)
+	_check("as the game loads it waits for the curtain", not settings.visible)
+	transition._busy = false
+	transition._starting = false
+	feel.press_held_key()
+	_check("and acts once the screen is open", settings.visible)
+	feel.press_held_key()   # S again would close Settings
+	_check("only once", settings.visible and feel._held_key == null)
+	await _key(KEY_ESCAPE)
+
 	print("Touch hides the key caps")
 	var touch := InputEventScreenTouch.new()
 	touch.index = 0

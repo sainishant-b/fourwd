@@ -189,7 +189,10 @@ entry. When in doubt, add one — short is fine.
   (2026-12-02). To hear what the web build really plays, record its output in Edge (CDP,
   `--mute-audio`, a ScriptProcessor tapped beside the destination) and look for jumps in the
   wave's second difference: that is how the lead-in bug was found. The page also keeps
-  volume and media keys from the engine (`src/client/key-filter.ts`). The engine is cached
+  volume and media keys from the engine (`src/client/key-filter.ts`), and gives the canvas the
+  keyboard focus back when Reddit's page holds it (`src/client/keep-focus.ts`; 2026-12-23, the
+  user: Enter did nothing on the first load; a key pressed while the first curtain opens is kept
+  too, `UiFeel.press_held_key()`). The engine is cached
   under a hash of the engine alone (`ENGINE_VERSION`) and `index.pck` under a hash of the game
   (`GAME_VERSION`) (2026-11-30, the user: "the loading time has increased by a lot"). **That
   split saves nothing on Reddit:** Reddit serves each app version from its own web address
