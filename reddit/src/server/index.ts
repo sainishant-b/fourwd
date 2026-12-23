@@ -154,6 +154,11 @@ async function ensureTimesThread(postId: PostId, day: number): Promise<CommentId
   const text = threadText(day, await recapOf(redis, day));
   const comment = await reddit.submitComment({ id: postId, text, runAs: 'APP' });
   try {
+    await reddit.approve(comment.id);   // not held in the mod queue (see ensureDailyPost)
+  } catch (error) {
+    console.error('could not approve the times thread', error);
+  }
+  try {
     await comment.distinguish(true);   // pinned on top of the comments
   } catch (error) {
     console.error('could not pin the times thread', error);   // still a normal comment
@@ -204,6 +209,13 @@ app.post('/api/comment', async (c) => {
     if (comment.authorName.toLowerCase() !== username.toLowerCase()) {
       await comment.edit({ text: attributed(text, username) });   // see attributed()
     }
+    // Not held in the mod queue (2026-12-08, the user): the app is a moderator
+    // and the text is only the player's time, plus their words they confirmed.
+    try {
+      await reddit.approve(comment.id);
+    } catch (error) {
+      console.error('could not approve the comment', error);   // a moderator can still approve it
+    }
     return c.json<CommentResponse>({ posted: true });
   } catch (error) {
     console.error('comment failed', error);
@@ -252,6 +264,14 @@ async function ensureDailyPost(day: number): Promise<{ id: string; created: bool
   });
   await redis.set(dayPostKey(day), post.id);
   console.log(`Daily Circuit #${day} posted: ${post.id}`);
+  // Reddit's filters can hold the app's own post in the mod queue (2026-12-08,
+  // the user: every new map waited for a moderator). The app is a moderator of
+  // the subreddit it is installed in, so it approves its post itself.
+  try {
+    await reddit.approve(post.id);
+  } catch (error) {
+    console.error('could not approve the daily post', error);   // a moderator can still approve it
+  }
   try {
     await ensureTimesThread(post.id, day);
   } catch (error) {

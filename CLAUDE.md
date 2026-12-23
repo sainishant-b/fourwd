@@ -276,7 +276,9 @@ entry. When in doubt, add one — short is fine.
   `1 * * * *`; 2026-12-03, the user: "the game did not post todays track"): one run at 00:00 UTC
   was a single chance on the day boundary, and a day went by with no post and no trace.
   `ensureDailyPost` posts only when `daypost:{day}` is empty, so the extra runs do nothing.
-  Never move it back to one run a day or onto the hour. Installing or upgrading the app
+  Never move it back to one run a day or onto the hour. The app approves its post, pinned
+  times comment and the players' COMMENT posts itself (`reddit.approve`; 2026-12-08, the user: they sat in the mod queue).
+  Installing or upgrading the app
   (`onAppUpgrade`) also posts it if missing, so a deploy puts a missed day right. Each post made
   is logged (`devvit logs fourwd_dev --since 1d`, a `[DEBUG]` line); a moderator can also post
   it from the subreddit's menu ("Post today's Daily Circuit").

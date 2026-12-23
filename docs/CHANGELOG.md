@@ -4,6 +4,12 @@ Running history of major changes. Newest on top. See `CLAUDE.md` for when to add
 
 ## 2026-12-08
 
+- **The app approves its own daily post.** *Why:* the subreddit is public, but each new
+  Daily Circuit post waited in the mod queue for a moderator. `ensureDailyPost` now calls
+  `reddit.approve()` on the post right after submitting it, `ensureTimesThread` on the
+  pinned times comment, and COMMENT (`/api/comment`) on each player's time comment (the app is
+  a moderator where it is installed; the user asked for the comments too); a failure is logged
+  and the post still stands for a moderator to approve.
 - **Art and text for the subreddit's setup.** *Why:* the user asked for everything in Reddit's
   community "Set up" checklist. `tools/brand_art.gd` (new) renders `docs/brand/icon.png`
   (500 x 500: the racer pivoting, inside the circle Reddit crops to) and `banner.png`
